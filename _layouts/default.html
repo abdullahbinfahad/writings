@@ -4,8 +4,7 @@
     <meta name="google-site-verification" content="139i8SM8HImD_WHj4C3GMQRI5ANDMpjybNgZuuw-nR8" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#14110F" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F6F1E7">
     <link rel="icon" type="image/jpeg" href="/assets/uploads/abdullahbinfahad.jpg">
     <link rel="apple-touch-icon" href="/assets/uploads/abdullahbinfahad.jpg">
     {% assign clean_desc = page.description | default: site.description | strip_html | remove: '"' | strip %}
@@ -44,7 +43,7 @@
     </script>
 
     <script>
-    (function(){try{var t=localStorage.getItem('abf-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('abf-theme')||'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
