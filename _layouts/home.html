@@ -54,14 +54,18 @@ layout: default
         </div>
 
         <div class="grid" id="post-grid">
-            {% for post in site.posts limit:12 %}
+            {% assign shown = 0 %}
+            {% for post in site.posts %}
+                {% if post.url == featured.url %}{% continue %}{% endif %}
+                {% if shown >= 12 %}{% break %}{% endif %}
+                {% assign shown = shown | plus: 1 %}
                 {% assign tone = forloop.index | modulo: 6 %}
                 {% include post-card.html post=post tone=tone excerpt=true %}
             {% endfor %}
         </div>
         <p class="empty" id="emptyState" hidden>No posts match your search. <button class="linklike" type="button" id="resetFilters">Clear filters</button></p>
 
-        {% if site.posts.size > 12 %}
+        {% if site.posts.size > 13 %}
         <div class="center reveal"><a class="btn btn-ghost" href="/all-posts.html">See all {{ site.posts.size }} posts →</a></div>
         {% endif %}
     </div>
