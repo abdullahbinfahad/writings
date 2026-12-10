@@ -4,28 +4,24 @@ title: All posts
 description: The complete list of essays, stories and reflections by Abdullah Bin Fahad.
 permalink: /all-posts.html
 ---
-<section class="page-hero">
-    <div class="wrap">
-        <span class="eyebrow reveal">All posts</span>
-        <h1 class="page-title reveal">The complete <em class="grad">collection.</em></h1>
-        <p class="page-lead reveal">All {{ site.posts.size }} pieces, newest first. Jump to a month or filter by language.</p>
-        <div class="toolbar reveal">
+{% assign postsByMonth = site.posts | group_by_exp:"post", "post.date | date: '%B %Y'" %}
+<section class="page-bar">
+    <div class="wrap pb-in">
+        <h1 class="pb-title">All posts <small>{{ site.posts.size }} pieces</small></h1>
+        <div class="pb-tools">
             <div class="chips chips-scroll" id="langFilter">
-                <button class="chip on" type="button" data-lang="all">All languages</button>
+                <button class="chip on" type="button" data-lang="all">All</button>
                 <button class="chip" type="button" data-lang="en">English</button>
                 <button class="chip" type="button" data-lang="bn">বাংলা</button>
             </div>
             <div class="chips chips-scroll jump">
-                {% assign postsByMonth = site.posts | group_by_exp:"post", "post.date | date: '%B %Y'" %}
-                {% for month in postsByMonth %}
-                <a class="chip" href="#m-{{ month.name | slugify }}">{{ month.name }}</a>
-                {% endfor %}
+                {% for month in postsByMonth %}<a class="chip" href="#m-{{ month.name | slugify }}">{{ month.name }}</a>{% endfor %}
             </div>
         </div>
     </div>
 </section>
 
-<div class="wrap layout-grid">
+<div class="wrap layout-grid tight">
     <div class="content-col">
         {% for month in postsByMonth %}
         <section class="month-block" id="m-{{ month.name | slugify }}">

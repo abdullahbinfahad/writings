@@ -7,6 +7,7 @@ author: "ABDULLAH BIN FAHAD"
 description: "Nanjing: Where History Meets Innovation!"
 keywords: "culture, country, place, nanjing, china, life, technology"
 references: ["Nanjing Municipal Government, City Overview", "Nanjing Municipal Government (English Portal)", "Visit Nanjing Official Tourism Website", "CCPIT Nanjing, Overview of Nanjing", "UNESCO Learning City, Nanjing Profile"]
+image: "/assets/covers/nanjing-city.webp"
 ---
 Nanjing is more than just the capital of Jiangsu Province. it's a city where thousands of years of history coexist with modern technology, education, and innovation. As one of China's Four Great Ancient Capitals, Nanjing has witnessed the rise and fall of dynasties while continuing to evolve into one of the country's most important cultural and economic centers.
 <figure class="media-figure"><div class="media-wrapper"><img src="/assets/uploads/vlcsnap-2026-07-28-14h28m06s978.png" alt="Nanjing: Where History Meets Innovation"></div><figcaption>Nanjing: Where History Meets Innovation</figcaption></figure>

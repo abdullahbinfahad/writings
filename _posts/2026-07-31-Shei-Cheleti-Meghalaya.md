@@ -10,6 +10,7 @@ pinned: true
 description: "\"একটি রহস্যময় স্বপ্ন, অন্ধকার জঙ্গল, রক্তাক্ত কুঠুরি এবং মেঘালয়ের অজানা জীবন। শুরু হলো এক মনস্তাত্ত্বিক রহস্য উপন্যাসের প্রথম অধ্যায়।\""
 keywords: "\"novel, সেই ছেলেটি মেঘালয়, shei cheleti meghalaya, self improvement, critical thinking, discipline, productivity, success, growth mindset, abdullah bin fahad, life lessons, decision making, purpose, leadership\""
 references: ["This is an original ongoing novel written by Abdullah Bin Fahad. All characters, events, and places are part of a fictional narrative unless otherwise stated. New chapters will be published as the story progresses."]
+image: "/assets/covers/shei-cheleti-meghalaya.webp"
 ---
 <figure class="media-figure"><div class="media-wrapper"><img src="/assets/uploads/Shei_Cheleti_Meghalaya.png" alt="Shei Cheleti: Meghalaya" title="Shei Cheleti: Meghalaya"></div></figure>
 

@@ -9,6 +9,7 @@ author: "ABDULLAH BIN FAHAD"
 description: "সেই ছেলেটি: মেঘালয় একটি রহস্যময় বাংলা উপন্যাস, যেখানে মেঘের অদ্ভুত স্বপ্ন, রূপসী, হারিয়ে যাওয়া অতীত ও এক অজানা সত্য ধীরে ধীরে জড়িয়ে যায়।"
 keywords: "সেই ছেলেটি মেঘালয়, মেঘালয় উপন্যাস, রহস্যময় বাংলা গল্প, মেঘালয় গল্প, রূপসী ও মেঘ, নতুন বাংলা উপন্যাস, আধুনিক বাংলা উপন্যাস, বাংলা সাহিত্য গল্প, রহস্য ও রোমাঞ্চ, বাংলা romantic mystery, bangla novel 2026, life, philosophy, culture"
 references: ["This is an original ongoing novel written by Abdullah Bin Fahad. All characters, events, and places are part of a fictional narrative unless otherwise stated. New chapters will be published as the story progresses."]
+image: "/assets/covers/shei-cheleti-meghalaya.webp"
 ---
 আগের জন্মদিনের যে অভিজ্ঞতা আমি আর ভুলেও এইবার যাচ্ছি না। রূপসী বলেছিলো যাইতেই হবে। কিন্তু আমি মানুষ হিসাবে প্রচুর ভীতু। যেকোনো ঝাঁমেলা থেকে ১০০ হাত দূরে থাকার চেষ্টা করি। যদিও রূপসীদের বাসায় যায় নাই তবে একটা চিঠি এবং গিফট পাঠায়। নামহীন সেই চিঠিতে শুধু একটা লাইন লেখা
                                            **“ শুভ জন্মদিন রূপসী ”**

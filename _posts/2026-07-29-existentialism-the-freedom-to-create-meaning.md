@@ -6,6 +6,7 @@ categories: ["Thoughts"]
 author: "ABDULLAH BIN FAHAD"
 description: "Existentialism: The Freedom to Create Meaning"
 keywords: "self improvement, critical thinking, discipline, productivity, success, growth mindset, abdullah bin fahad, life lessons, decision making, purpose, leadership"
+image: "/assets/covers/statue-in-greece.webp"
 ---
 Life doesn't arrive with a manual or a predefined purpose. Existentialism begins with this simple but powerful idea: meaning is not discovered it is created.
 

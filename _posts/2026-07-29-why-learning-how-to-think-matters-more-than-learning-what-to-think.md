@@ -2,6 +2,7 @@
 layout: post
 title: "Why Learning How to Think Matters More Than Learning What to Think"
 date: 2026-07-29
+image: "/assets/covers/playing-chess.webp"
 ---
 We spend years learning facts, formulas, and answers, but very little time learning how to think. Yet thinking is the skill that shapes every decision we make.
 

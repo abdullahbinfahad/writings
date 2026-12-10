@@ -4,6 +4,7 @@ title: "Cristiano Ronaldo: The Legacy of Greatness"
 date: 2026-07-28 21:34:00
 categories: Sports
 attachment: "https://wallpapers.com/images/hd/cristiano-ronaldo-cool-portugal-footballer-8kcm9hpcc3xgtcb7.jpg"
+image: "/assets/covers/girls-playing-football.webp"
 ---
 Football has witnessed countless legends, but very few have transformed the sport the way Cristiano Ronaldo has. Across more than two decades, Ronaldo has combined extraordinary talent with relentless discipline, consistency, and an unmatched desire to improve. Whether judged by goals, longevity, records, professionalism, or influence, he has built one of the greatest careers in sporting history.
 

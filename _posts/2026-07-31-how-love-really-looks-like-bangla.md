@@ -6,7 +6,7 @@ categories: ["Love"]
 author: "ABDULLAH BIN FAHAD"
 description: "Explore the neuroscience of love, from dopamine to oxytocin. Discover the deep philosophical difference between Bengali 'Prem' (passion) and 'Valobasha' (selfle"
 keywords: "love, life, philosophy, self improvement, critical thinking, discipline, productivity, success, growth mindset, abdullah bin fahad, life lessons, decision making, purpose, leadership"
-image: "https://webneel.com/daily/sites/default/files/images/daily/02-2013/6-romantic-couple-photography.jpg"
+image: "/assets/covers/walking-in-beach-sunset.webp"
 references: ["This article combines the author's own analysis with established research from psychology, neuroscience, and philosophy. The references are provided for further reading and to support the broader concepts discussed.", "APA (American Psychological Association): APA Dictionary of Psychology", "Dr. Helen Fisher (Rutgers University): Lust, Attraction, and Attachment Study", "Harvard Medical School (Schwartz/Olds): Harvard Gazette - The Science of Love", "HeartMath Institute (California): Energetic Communication Research", "Herbert Spencer & Humayun Ahmed: Principles of Psychology & Literary Quotes"]
 ---
 <!-- === ENHANCED STYLE & ANIMATIONS === -->

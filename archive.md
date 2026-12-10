@@ -5,16 +5,14 @@ description: Every piece by Abdullah Bin Fahad, organised by date, topic and ser
 permalink: /archive.html
 ---
 {% assign cat_count = site.categories | size %}
-<section class="page-hero">
-    <div class="wrap">
-        <span class="eyebrow reveal">Archive</span>
-        <h1 class="page-title reveal">Everything I've written, <em class="grad">organised.</em></h1>
-        <p class="page-lead reveal">{{ site.posts.size }} pieces across {{ cat_count }} topics — browse by timeline, by topic, or follow a story series from the first chapter.</p>
-        <div class="chips chips-scroll jump reveal">
+<section class="page-bar">
+    <div class="wrap pb-in">
+        <h1 class="pb-title">Archive <small>{{ site.posts.size }} pieces · {{ cat_count }} topics</small></h1>
+        <div class="chips chips-scroll">
             <a class="chip" href="#timeline">Timeline</a>
-            <a class="chip" href="#topics">Topics</a>
             <a class="chip" href="#series">Stories &amp; series</a>
             <a class="chip" href="#poetry">Poetry</a>
+            <a class="chip" href="#topics">Topics</a>
         </div>
     </div>
 </section>

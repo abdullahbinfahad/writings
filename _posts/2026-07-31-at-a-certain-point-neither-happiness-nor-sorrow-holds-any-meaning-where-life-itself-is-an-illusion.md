@@ -6,7 +6,7 @@ categories: ["Life"]
 author: "ABDULLAH BIN FAHAD"
 description: "There comes a moment when you stop asking whether life is fair. Not because you found the answer, but because you realize the question itself may never have had"
 keywords: "self improvement, critical thinking, discipline, productivity, success, growth mindset, abdullah bin fahad, life lessons, decision making, purpose, leadership, perspective, life, philosophy, culture, motivation"
-image: "https://cdn.vox-cdn.com/thumbor/fvwe9t7KT4Eixb4bU-FTvvpOMo0=/1400x788/filters:format(jpeg)/cdn.vox-cdn.com/uploads/chorus_asset/file/19715160/GettyImages_515177654.jpg"
+image: "/assets/covers/a-man-in-him-room-at-night.webp"
 references: ["© 2026 Abdullah Bin Fahad. All ideas, analyses, information, and creative content are the author's original intellectual property. All rights reserved. Unauthorized reproduction or distribution is prohibited."]
 ---
 There comes a moment when you stop asking whether life is fair. Not because you found the answer, but because you realize the question itself may never have had one.

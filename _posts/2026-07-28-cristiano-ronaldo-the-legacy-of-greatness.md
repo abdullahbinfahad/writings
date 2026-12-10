@@ -7,6 +7,7 @@ description: "Cristiano Ronaldo: The Legacy of Greatness"
 keywords: "self improvement, critical thinking, discipline, productivity, success, growth mindset, abdullah bin fahad, life lessons, decision making, purpose, leadership"
 author: "ABDULLAH BIN FAHAD"
 published: false
+image: "/assets/covers/girls-playing-football.webp"
 ---
 Football has witnessed countless legends, but very few have transformed the sport the way Cristiano Ronaldo has. Across more than two decades, Ronaldo has combined extraordinary talent with relentless discipline, consistency, and an unmatched desire to improve. Whether judged by goals, longevity, records, professionalism, or influence, he has built one of the greatest careers in sporting history.
 
