@@ -13,116 +13,140 @@ layout: default
     {% for sp in series_posts %}{% if sp.url == page.url %}{% assign part_now = forloop.index %}{% endif %}{% endfor %}
 {% endif %}
 
+{% assign attach = page.attachment | default: page.additional_file %}
+{% assign cover = page.image | default: '' %}
+{% assign cover_ext = cover | split: '.' | last | downcase %}
+{% assign head_chunk = content | strip | slice: 0, 700 %}
+{% if head_chunk contains '<img' or head_chunk contains '<figure' %}{% assign cover = '' %}{% endif %}
+<div class="article-shell wrap">
 <article class="article" data-title="{{ page.title | escape }}">
-    <header class="article-head wrap-narrow">
+    <header class="article-head">
         <nav class="crumbs reveal" aria-label="Breadcrumb">
             <a href="/">Writings</a><span>/</span>
-            {% if page.categories.size > 0 %}<a href="/archive.html#{{ page.categories.first | slugify }}">{{ page.categories.first }}</a>{% else %}<span>Post</span>{% endif %}
+            {% if page.categories.size > 0 %}<a href="/archive.html#{{ page.categories.first | slugify }}">{{ page.categories.first }}</a>{% else %}<span>Essay</span>{% endif %}
         </nav>
-        <div class="card-tags reveal">
-            {% for c in page.categories %}<a class="tag" href="/archive.html#{{ c | slugify }}">{{ c }}</a>{% endfor %}
-            {% if page.series %}<span class="tag tag-pin">{{ page.series }} · Part {{ part_now }} of {{ part_total }}</span>{% endif %}
-            <span class="tag tag-lang lang">English</span>
-        </div>
         <h1 class="article-title reveal">{{ page.title }}</h1>
         {% if page.chapter_name %}<p class="chapter reveal">{{ page.chapter_name }}</p>{% endif %}
-        {% if clean_desc != '' and clean_desc != page.title %}<p class="article-dek reveal">{{ clean_desc }}</p>{% endif %}
         <div class="byline reveal">
-            <img src="/assets/uploads/abdullahbinfahad.jpg" alt="" width="44" height="44">
+            <img src="/assets/uploads/abdullahbinfahad.jpg" alt="" width="40" height="40">
             <div>
                 <b>Abdullah Bin Fahad</b>
-                <span>{{ page.date | date: "%B %d, %Y" }} <i>·</i> {{ mins }} min read{% if page.location %} <i>·</i> {{ page.location }}{% endif %}</span>
+                <span>{{ page.date | date: "%B %d, %Y" }} <i>·</i> {{ mins }} min read{% if page.series %} <i>·</i> Part {{ part_now }} of {{ part_total }}{% endif %}</span>
             </div>
-            <div class="share" aria-label="Share">
-                <button class="icon-btn" type="button" data-copy="{{ page.url | absolute_url }}" aria-label="Copy link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
-                <a class="icon-btn" href="https://x.com/intent/tweet?text={{ page.title | url_encode }}&url={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on X"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
-                <a class="icon-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
-                <a class="icon-btn" href="https://wa.me/?text={{ wa_text | url_encode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></a>
+            <div class="card-tags">
+                {% for c in page.categories limit:2 %}<a class="tag" href="/archive.html#{{ c | slugify }}">{{ c }}</a>{% endfor %}
+                <span class="tag tag-lang lang">English</span>
             </div>
         </div>
     </header>
 
-    {% if page.image or page.attachment %}
-    <figure class="article-cover wrap-wide reveal">
+    {% if cover != '' %}
+    <figure class="article-cover reveal">
         <div class="cover-frame">
-            {% if page.image %}<img src="{{ page.image | relative_url }}" alt="{{ page.title | escape }}">
-            {% elsif page.attachment %}
-                {% assign ext = page.attachment | split: '.' | last | downcase %}
-                {% if ext == 'png' or ext == 'jpg' or ext == 'jpeg' or ext == 'gif' or ext == 'webp' or ext == 'svg' %}
-                    <img src="{{ page.attachment | relative_url }}" alt="{{ page.title | escape }}">
-                {% elsif ext == 'mp4' or ext == 'webm' or ext == 'ogv' %}
-                    <video src="{{ page.attachment | relative_url }}" controls preload="metadata"></video>
-                {% endif %}
-            {% endif %}
+            {% if cover_ext == 'mp4' or cover_ext == 'webm' or cover_ext == 'ogv' %}<video src="{{ cover }}" controls preload="metadata"></video>
+            {% elsif cover_ext == 'pdf' %}<iframe src="{{ cover }}" title="Document"></iframe>
+            {% else %}<img src="{{ cover }}" alt="{{ page.title | escape }}">{% endif %}
         </div>
         {% if page.caption or page.image_caption %}<figcaption>{{ page.caption | default: page.image_caption }}</figcaption>{% endif %}
     </figure>
     {% endif %}
 
-    <div class="article-layout wrap">
-        <aside class="toc-col" aria-label="On this page">
-            <div class="toc" id="toc" hidden>
-                <h4>On this page</h4>
-                <ol id="tocList"></ol>
-            </div>
-        </aside>
+    <div class="premium-body-wrapper"><div class="post-body prose" id="prose">{{ content }}</div></div>
 
-        <div class="article-main">
-            {% if page.attachment %}
-                {% assign ext = page.attachment | split: '.' | last | downcase %}
-                {% if ext == 'pdf' %}<div class="pdf-frame"><iframe src="{{ page.attachment }}" title="PDF reader"></iframe></div>{% endif %}
-            {% endif %}
-
-            <div class="premium-body-wrapper"><div class="post-body prose" id="prose">{{ content }}</div></div>
-
-            {% if page.references %}
-            <div class="refs">
-                <h4>References &amp; notes</h4>
-                <ul>{% for ref in page.references %}<li>{{ ref }}</li>{% endfor %}</ul>
-            </div>
-            {% endif %}
-
-            {% if page.series %}
-            {% assign prev_part = nil %}{% assign next_part = nil %}{% assign found = false %}
-            {% for sp in series_posts %}
-                {% if found %}{% assign next_part = sp %}{% break %}{% endif %}
-                {% if sp.url == page.url %}{% assign found = true %}{% else %}{% assign prev_part = sp %}{% endif %}
-            {% endfor %}
-            <section class="series-box reveal">
-                <span class="eyebrow">Series</span>
-                <h3>{{ page.series }}</h3>
-                <div class="series-bar"><i style="width: {{ part_now | times: 100 | divided_by: part_total }}%"></i></div>
-                <p class="muted">Part {{ part_now }} of {{ part_total }}</p>
-                <div class="series-nav">
-                    {% if prev_part %}<a class="btn btn-ghost" href="{{ prev_part.url }}">← Previous part</a>{% else %}<span class="btn btn-ghost is-disabled">Start of series</span>{% endif %}
-                    {% if next_part %}<a class="btn btn-pri" href="{{ next_part.url }}">Next part →</a>{% else %}<span class="btn btn-ghost is-disabled">Latest part</span>{% endif %}
-                </div>
-            </section>
-            {% endif %}
-
-            <div class="end-mark" aria-hidden="true">✦</div>
-
-            <section class="author-box reveal">
-                <img src="/assets/uploads/abdullahbinfahad.jpg" alt="Abdullah Bin Fahad" width="72" height="72" loading="lazy">
-                <div>
-                    <span class="eyebrow">Written by</span>
-                    <h3>Abdullah Bin Fahad</h3>
-                    <p class="muted">Founder of ZCH Sourcing and Automation Engineering student at Nanjing Tech University. Writes essays, stories and reflections in English and বাংলা.</p>
-                    <div class="author-links">
-                        <a class="btn btn-ghost btn-sm" href="https://abdullahbinfahad.info/" target="_blank" rel="noopener">Portfolio ↗</a>
-                        <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ page.url | absolute_url }}">Copy link</button>
-                        <button class="btn btn-pri btn-sm" type="button" data-open-upload>Submit your writing</button>
-                    </div>
-                </div>
-            </section>
-
-            <nav class="prev-next reveal" aria-label="More posts">
-                {% if page.previous %}<a href="{{ page.previous.url }}" class="pn"><small>← Older</small><b>{{ page.previous.title }}</b></a>{% else %}<span></span>{% endif %}
-                {% if page.next %}<a href="{{ page.next.url }}" class="pn pn-next"><small>Newer →</small><b>{{ page.next.title }}</b></a>{% endif %}
-            </nav>
+    {% if attach %}
+        {% assign ext = attach | split: '.' | last | downcase %}
+        <div class="attachment reveal">
+        {% if ext == 'pdf' %}<div class="pdf-frame"><iframe src="{{ attach }}" title="PDF reader"></iframe></div>
+        {% elsif ext == 'mp4' or ext == 'webm' or ext == 'ogv' %}<div class="cover-frame"><video src="{{ attach }}" controls preload="metadata"></video></div>
+        {% elsif ext == 'png' or ext == 'jpg' or ext == 'jpeg' or ext == 'gif' or ext == 'webp' or ext == 'svg' %}<img class="attach-img" src="{{ attach }}" alt="">
+        {% else %}<a class="btn btn-ghost" href="{{ attach }}" target="_blank" rel="noopener">Open attached file ↗</a>{% endif %}
         </div>
+    {% endif %}
+
+    {% if page.references %}
+    <div class="refs">
+        <h4>References &amp; notes</h4>
+        <ul>{% for ref in page.references %}<li>{{ ref }}</li>{% endfor %}</ul>
     </div>
+    {% endif %}
+
+    {% if page.series %}
+    {% assign prev_part = nil %}{% assign next_part = nil %}{% assign found = false %}
+    {% for sp in series_posts %}
+        {% if found %}{% assign next_part = sp %}{% break %}{% endif %}
+        {% if sp.url == page.url %}{% assign found = true %}{% else %}{% assign prev_part = sp %}{% endif %}
+    {% endfor %}
+    <section class="series-box reveal">
+        <span class="eyebrow">Series</span>
+        <h3>{{ page.series }}</h3>
+        <div class="series-bar"><i style="width: {{ part_now | times: 100 | divided_by: part_total }}%"></i></div>
+        <p class="muted">Part {{ part_now }} of {{ part_total }}</p>
+        <div class="series-nav">
+            {% if prev_part %}<a class="btn btn-ghost" href="{{ prev_part.url }}">← Previous part</a>{% else %}<span class="btn btn-ghost is-disabled">Start of series</span>{% endif %}
+            {% if next_part %}<a class="btn btn-pri" href="{{ next_part.url }}">Next part →</a>{% else %}<span class="btn btn-ghost is-disabled">Latest part</span>{% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="end-mark" aria-hidden="true">✦</div>
+
+    <section class="author-box reveal">
+        <img src="/assets/uploads/abdullahbinfahad.jpg" alt="Abdullah Bin Fahad" width="72" height="72" loading="lazy">
+        <div>
+            <span class="eyebrow">Written by</span>
+            <h3>Abdullah Bin Fahad</h3>
+            <p class="muted">A person who likes to think.</p>
+            <div class="author-links">
+                <a class="btn btn-ghost btn-sm" href="https://abdullahbinfahad.info/" target="_blank" rel="noopener">Portfolio ↗</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ share_url }}">Copy link</button>
+                <button class="btn btn-pri btn-sm" type="button" data-open-upload>Submit your writing</button>
+            </div>
+        </div>
+    </section>
+
+    <nav class="prev-next reveal" aria-label="More posts">
+        {% if page.previous %}<a href="{{ page.previous.url }}" class="pn"><small>← Older</small><b>{{ page.previous.title }}</b></a>{% else %}<span></span>{% endif %}
+        {% if page.next %}<a href="{{ page.next.url }}" class="pn pn-next"><small>Newer →</small><b>{{ page.next.title }}</b></a>{% endif %}
+    </nav>
 </article>
+
+<aside class="article-side">
+    <div class="side-sticky">
+        <section class="widget toc" id="toc" hidden>
+            <h3 class="widget-title">On this page</h3>
+            <ol id="tocList"></ol>
+        </section>
+        <section class="widget">
+            <h3 class="widget-title">Share this piece</h3>
+            <div class="share">
+                <button class="icon-btn" type="button" data-copy="{{ share_url }}" aria-label="Copy link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+                <a class="icon-btn" href="https://x.com/intent/tweet?text={{ page.title | url_encode }}&url={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on X"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+                <a class="icon-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
+                <a class="icon-btn" href="https://wa.me/?text={{ wa_text | url_encode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></a>
+            </div>
+        </section>
+        <section class="widget author-mini">
+            <img src="/assets/uploads/abdullahbinfahad.jpg" alt="" width="52" height="52" loading="lazy">
+            <div><b>Abdullah Bin Fahad</b><span>A person who likes to think.</span></div>
+        </section>
+        <section class="widget">
+            <h3 class="widget-title">Latest writings</h3>
+            <ul class="side-list">
+                {% for post in site.posts limit:5 %}{% if post.url != page.url %}
+                <li data-title="{{ post.title | escape }}"><a href="{{ post.url }}"><b>{{ post.title }}</b><small>{{ post.date | date: "%b %d, %Y" }}</small></a></li>
+                {% endif %}{% endfor %}
+            </ul>
+        </section>
+        <section class="widget">
+            <h3 class="widget-title">Topics</h3>
+            <div class="chips">
+                {% assign categories = site.categories | sort %}
+                {% for category in categories %}<a class="chip" href="/archive.html#{{ category[0] | slugify }}">{{ category[0] }}</a>{% endfor %}
+            </div>
+        </section>
+    </div>
+</aside>
+</div>
 
 <section class="wrap related">
     <div class="section-head reveal">
@@ -147,7 +171,7 @@ layout: default
         document.getElementById('toc').hidden=false;
         var links=[].slice.call(ol.querySelectorAll('a'));
         if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});hs.forEach(function(h){io.observe(h)})}
-    } else { document.querySelector('.article-layout').classList.add('no-toc'); }
+    }
     /* bengali body font */
     if(/[ঀ-৿]/.test(document.querySelector('.article-title').textContent)) prose.setAttribute('lang','bn');
     /* copy link */

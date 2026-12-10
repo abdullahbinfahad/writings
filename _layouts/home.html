@@ -3,28 +3,89 @@ layout: default
 ---
 {% assign cat_count = site.categories | size %}
 <section class="hero">
-    <div class="hero-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="hero-bg" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap hero-grid">
         <div class="hero-copy">
             <span class="eyebrow reveal">Essays · Stories · Reflections</span>
             <h1 class="hero-title reveal">Thoughts worth <em class="grad">keeping.</em></h1>
             <blockquote class="epigraph reveal">“Knowing how to think is more valuable than knowing what to think.”<cite>— Abdullah Bin Fahad</cite></blockquote>
-            <p class="hero-lead reveal">A quiet corner for literature and philosophy — essays, stories and reflections in English and <span lang="bn">বাংলা</span> on existence, love, society and the questions that refuse to leave.</p>
+            <p class="hero-lead reveal">Essays, stories and reflections in English and <span lang="bn">বাংলা</span> — on existence, love, society and the questions that refuse to leave.</p>
             <div class="hero-actions reveal">
                 <a class="btn btn-pri" href="#latest">Start reading</a>
                 <a class="btn btn-ghost" href="/archive.html">Browse the archive</a>
             </div>
-            <dl class="hero-stats reveal">
-                <div><dt>{{ site.posts.size }}</dt><dd>Published pieces</dd></div>
-                <div><dt>{{ cat_count }}</dt><dd>Topics</dd></div>
-                <div><dt>2</dt><dd>Languages</dd></div>
-            </dl>
+            <p class="hero-meta reveal">{{ site.posts.size }} pieces <i>·</i> {{ cat_count }} topics <i>·</i> English &amp; <span lang="bn">বাংলা</span></p>
         </div>
-        <div class="hero-feature reveal">
-            {% assign featured = site.posts | where: "pinned", true | first %}
-            {% unless featured %}{% assign featured = site.posts.first %}{% endunless %}
-            <span class="feature-label">{% if featured.pinned %}Featured{% else %}Latest piece{% endif %}</span>
-            {% include post-card.html post=featured featured=true tone=1 %}
+
+        <div class="scene reveal" aria-hidden="true">
+            <svg class="scene-svg" viewBox="0 0 520 440" role="presentation">
+                <defs>
+                    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F7C873" stop-opacity=".55"/><stop offset="1" stop-color="#F7C873" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C9"/><stop offset=".55" stop-color="#F6B94B"/><stop offset="1" stop-color="#C2541F"/></linearGradient>
+                    <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" class="pg-a"/><stop offset="1" class="pg-b"/></linearGradient>
+                    <linearGradient id="pageR" x1="1" x2="0"><stop offset="0" class="pg-a"/><stop offset="1" class="pg-b"/></linearGradient>
+                    <path id="writePath" d="M300 250 q12 -6 24 0 t24 0 t24 0 t24 0"/>
+                </defs>
+
+                <!-- orbit of ideas -->
+                <g class="orbit">
+                    <circle cx="260" cy="190" r="168" class="orbit-ring"/>
+                    <circle cx="260" cy="190" r="126" class="orbit-ring o2"/>
+                    <g class="orbit-spin"><text x="260" y="26" text-anchor="middle" class="orbit-glyph">Φ</text><text x="428" y="196" text-anchor="middle" class="orbit-glyph">∞</text><text x="260" y="366" text-anchor="middle" class="orbit-glyph">λ</text><text x="92" y="196" text-anchor="middle" class="orbit-glyph">?</text></g>
+                </g>
+
+                <!-- floating words -->
+                <g class="floaters">
+                    <text x="120" y="300" class="fl f1">λόγος</text>
+                    <text x="390" y="320" class="fl f2">অস্তিত্ব</text>
+                    <text x="200" y="320" class="fl f3">why?</text>
+                    <text x="330" y="300" class="fl f4">思</text>
+                    <text x="160" y="320" class="fl f5">meaning</text>
+                </g>
+
+                <!-- candle -->
+                <g class="candle">
+                    <circle cx="96" cy="250" r="70" fill="url(#glow)" class="candle-glow"/>
+                    <rect x="84" y="262" width="24" height="88" rx="4" class="wax"/>
+                    <path d="M84 270 q6 10 0 22" class="drip"/>
+                    <line x1="96" y1="262" x2="96" y2="252" class="wick"/>
+                    <path class="flame" d="M96 214 C 108 232, 106 246, 96 254 C 86 246, 84 232, 96 214 Z" fill="url(#flame)"/>
+                    <ellipse cx="96" cy="352" rx="34" ry="7" class="saucer"/>
+                </g>
+
+                <!-- open book -->
+                <g class="book">
+                    <ellipse cx="290" cy="356" rx="170" ry="14" class="shadow"/>
+                    <path d="M290 230 C 240 214, 175 214, 130 226 L 130 344 C 175 332, 240 332, 290 348 Z" fill="url(#pageL)" class="page"/>
+                    <path d="M290 230 C 340 214, 405 214, 450 226 L 450 344 C 405 332, 340 332, 290 348 Z" fill="url(#pageR)" class="page"/>
+                    <path d="M290 230 L 290 348" class="spine"/>
+                    <g class="lines">
+                        <path d="M150 246 C 190 238, 240 238, 276 248" class="ln l1"/>
+                        <path d="M150 262 C 190 254, 240 254, 276 264" class="ln l2"/>
+                        <path d="M150 278 C 190 270, 240 270, 276 280" class="ln l3"/>
+                        <path d="M150 294 C 190 286, 230 286, 256 294" class="ln l4"/>
+                        <path d="M150 312 C 180 306, 210 306, 236 310" class="ln l5"/>
+                        <path d="M304 248 C 340 238, 390 238, 430 246" class="ln l6"/>
+                        <path d="M304 264 C 340 254, 390 254, 430 262" class="ln l7"/>
+                    </g>
+                    <use href="#writePath" class="ink-write"/>
+                    <!-- turning page -->
+                    <path class="turn" d="M290 230 C 340 214, 405 214, 450 226 L 450 344 C 405 332, 340 332, 290 348 Z"/>
+                </g>
+
+                <!-- quill -->
+                <g class="quill-g">
+                    <g class="quill-move">
+                        <path d="M0 0 C 18 -30, 46 -70, 92 -96 C 70 -60, 44 -26, 6 4 Z" class="feather"/>
+                        <path d="M0 0 L 70 -76" class="shaft"/>
+                        <path d="M0 0 l -4 8" class="nib"/>
+                    </g>
+                </g>
+            </svg>
+            <figure class="quote-card">
+                <blockquote id="quoteText">The unexamined life is not worth living.</blockquote>
+                <figcaption id="quoteBy">— Socrates</figcaption>
+            </figure>
         </div>
     </div>
 </section>
@@ -54,18 +115,14 @@ layout: default
         </div>
 
         <div class="grid" id="post-grid">
-            {% assign shown = 0 %}
-            {% for post in site.posts %}
-                {% if post.url == featured.url %}{% continue %}{% endif %}
-                {% if shown >= 12 %}{% break %}{% endif %}
-                {% assign shown = shown | plus: 1 %}
+            {% for post in site.posts limit:12 %}
                 {% assign tone = forloop.index | modulo: 6 %}
                 {% include post-card.html post=post tone=tone excerpt=true %}
             {% endfor %}
         </div>
         <p class="empty" id="emptyState" hidden>No posts match your search. <button class="linklike" type="button" id="resetFilters">Clear filters</button></p>
 
-        {% if site.posts.size > 13 %}
+        {% if site.posts.size > 12 %}
         <div class="center reveal"><a class="btn btn-ghost" href="/all-posts.html">See all {{ site.posts.size }} posts →</a></div>
         {% endif %}
     </div>
@@ -73,6 +130,11 @@ layout: default
 </section>
 
 <script>
+(function(){
+    var Q=[["The unexamined life is not worth living.","Socrates"],["I think, therefore I am.","René Descartes"],["No man ever steps in the same river twice.","Heraclitus"],["The journey of a thousand miles begins with one step.","Lao Tzu"],["Knowing how to think is more valuable than knowing what to think.","Abdullah Bin Fahad"],["Wonder is the beginning of wisdom.","Socrates"]],qi=0;
+    var qt=document.getElementById('quoteText'),qb=document.getElementById('quoteBy'),card=qt&&qt.parentNode;
+    if(qt&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){card.classList.add('swap');setTimeout(function(){qi=(qi+1)%Q.length;qt.textContent=Q[qi][0];qb.textContent='— '+Q[qi][1];card.classList.remove('swap')},450)},5200);
+})();
 (function(){
     var input=document.getElementById('search-input'),grid=document.getElementById('post-grid'),empty=document.getElementById('emptyState');
     var cards=[].slice.call(grid.querySelectorAll('.card')),cat='all',index=null;

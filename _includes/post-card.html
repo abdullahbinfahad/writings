@@ -12,7 +12,8 @@
 {% endif %}
 <article class="card reveal {% if include.featured %}card-featured{% endif %} {% if p.pinned %}is-pinned{% endif %}" data-title="{{ p.title | escape }}" data-categories="{{ p.categories | join: ',' | downcase | escape }}" data-search="{{ p.title | downcase | escape }} {{ p.categories | join: ' ' | downcase | escape }} {{ p.description | remove: '"' | downcase | escape }}">
     <a class="card-cover tone-{{ tone }}" href="{{ p.url | relative_url }}" tabindex="-1" aria-hidden="true">
-        {% if img != '' and img_first == '/' %}
+        {% assign img_ext = img | split: '.' | last | downcase %}
+        {% if img != '' and img_ext != 'mp4' and img_ext != 'webm' and img_ext != 'pdf' %}
             <img src="{{ img | relative_url }}" alt="" loading="lazy">
         {% else %}
             <span class="cover-glyph">{{ glyph }}</span>

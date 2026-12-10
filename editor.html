@@ -435,7 +435,7 @@
                 files.sort((a,b) => a.name.localeCompare(b.name));
                 files.forEach(file => {
                     const opt = document.createElement('option');
-                    opt.value = file.download_url;
+                    opt.value = '/' + file.path.split('/').map(encodeURIComponent).join('/');
                     opt.textContent = file.name;
                     prevMediaSelect.appendChild(opt);
                 });
@@ -506,15 +506,16 @@
             reader.onload = async function(e) {
                 const content = e.target.result.split(',')[1];
                 let name = uploadFileName.value.trim();
-                if(!name) name = file.name.split('.')[0];
-                const ext = file.name.split('.').pop();
+                if(!name) name = file.name.replace(/\.[^.]+$/, '');
+                name = name.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || ('file-' + Date.now());
+                const ext = file.name.split('.').pop().toLowerCase();
                 const fullFilename = `${name}.${ext}`;
                 const path = `assets/uploads/${fullFilename}`;
                 const url = `https://api.github.com/repos/abdullahbinfahad/writings/contents/${path}`;
                 try {
                     let sha = null;
                     try { const getRes = await fetch(url, { headers: { 'Authorization': `token ${token}` } }); if(getRes.status === 200) { const data = await getRes.json(); sha = data.sha; } } catch(e) {}
-                    const res = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `Upload file: ${fullFilename}`, content: content, sha: sha }) });
+                    const res = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(sha ? { message: `Upload file: ${fullFilename}`, content: content, sha: sha } : { message: `Upload file: ${fullFilename}`, content: content }) });
                     if(res.ok) {
                         const publicUrl = `/assets/uploads/${fullFilename}`;
                         uploadStatus.innerHTML = `✅ Uploaded! <a href="${publicUrl}" target="_blank">View File</a>`;
@@ -628,14 +629,17 @@
                 for (let i = 0; i < binaryString.length; i++) { bytes[i] = binaryString.charCodeAt(i); }
                 const content = new TextDecoder('utf-8').decode(bytes);
 
-                const parts = content.split('---');
-                if(parts.length < 3) { statusEl.innerText = '❌ Invalid file format.'; return; }
-                const meta = parts[1]; const body = parts.slice(2).join('---').trim();
-                const getMeta = (key) => { const match = meta.match(new RegExp(`^${key}:\\s*(.*)`, 'm')); return match ? match[1] : ''; };
+                const fmMatch = content.match(/^\uFEFF?---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+                if(!fmMatch) { statusEl.innerText = '❌ Invalid file format.'; return; }
+                const meta = fmMatch[1]; const body = fmMatch[2].trim();
+                const unq = (v) => { v = (v || '').trim(); for (let k = 0; k < 3; k++) { if (/^".*"$/.test(v)) { try { v = JSON.parse(v); } catch(e) { v = v.slice(1, -1).replace(/\\"/g, '"'); } v = v.trim(); } else if (/^'.*'$/.test(v)) { v = v.slice(1, -1).trim(); } else break; } return v; };
+                const parseList = (v) => { v = (v || '').trim(); if (!v) return []; if (v.startsWith('[')) { try { return JSON.parse(v).map(x => String(x).trim()).filter(Boolean); } catch(e) { return v.replace(/^\[|\]$/g, '').split(/"\s*,\s*"/).map(x => unq('"' + x.replace(/^"|"$/g, '') + '"')).filter(Boolean); } } return v.split(/[,\s]+/).map(unq).filter(Boolean); };
+                const getRaw = (key) => { const match = meta.match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm')); return match ? match[1] : ''; };
+                const getMeta = (key) => unq(getRaw(key));
 
-                titleInput.value = getMeta('title').replace(/^"|"$/g, '');
+                titleInput.value = getMeta('title');
                 const rawDate = getMeta('date').trim();
-                if(rawDate) dateInput.value = rawDate.replace(' ', 'T').slice(0, 16);
+                if(rawDate) { let d = rawDate.replace(' ', 'T'); if (d.length === 10) d += 'T09:00'; dateInput.value = d.slice(0, 16); }
                 
                 const loadedSlug = slug.replace('.md', '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
                 if(loadedSlug) {
@@ -643,22 +647,21 @@
                     isAutoSlugging = false;
                 }
 
-                const cats = getMeta('categories').trim();
-                catInput.value = cats.startsWith('[') ? cats.replace(/[\[\]"]/g, '') : cats;
+                catInput.value = parseList(getRaw('categories')).join(', ');
                 seriesNameInput.value = getMeta('series').trim();
                 chapterNameInput.value = getMeta('chapter_name').trim();
                 
-                badgeInput.value = getMeta('badge').replace(/^["']|["']$/g, '').trim();
-                seoImageInput.value = getMeta('image').replace(/^["']|["']$/g, '').trim();
+                badgeInput.value = getMeta('badge');
+                seoImageInput.value = getMeta('image');
                 
-                authorInput.value = getMeta('author').trim();
+                authorInput.value = getMeta('author') || 'ABDULLAH BIN FAHAD';
                 pinnedInput.checked = getMeta('pinned').trim() === 'true';
-                additionalFileInput.value = getMeta('additional_file').trim();
-                referencesInput.value = getMeta('references').replace(/[\[\]"]/g, '').replace(/,/g, '\n').trim();
+                additionalFileInput.value = getMeta('additional_file') || getMeta('attachment');
+                referencesInput.value = parseList(getRaw('references')).join('\n');
                 
-                seoDescInput.value = getMeta('description').trim(); descCount.textContent = seoDescInput.value.length;
-                const loadedTags = getMeta('keywords').trim();
-                if(loadedTags) { tags = loadedTags.split(',').map(t => t.trim().toLowerCase()); updateTagUI(); } else { tags = []; updateTagUI(); }
+                seoDescInput.value = getMeta('description'); descCount.textContent = seoDescInput.value.length;
+                const loadedTags = getMeta('keywords');
+                if(loadedTags) { tags = loadedTags.split(',').map(t => unq(t).toLowerCase()).filter(Boolean); updateTagUI(); } else { tags = []; updateTagUI(); }
                 
                 if (seoImageInput.value) {
                     featuredImagePreview.src = seoImageInput.value;
@@ -669,7 +672,7 @@
                 easyMDE.value(body);
                 updateWordCount();
 
-                saveBtn.innerText = 'Update Post'; saveBtn.style.background = '#f59e0b'; 
+                saveBtn.innerText = 'Update Post'; saveBtn.style.background = '#A8803A'; 
                 deleteBtn.style.display = 'block';
                 statusEl.innerHTML = `✅ Loaded: <strong>${slug}</strong>`; statusEl.className = 'success';
             } catch(err) { statusEl.innerText = `❌ Error: ${err.message}`; statusEl.className = 'error'; }
@@ -726,26 +729,29 @@
                 }
             }
 
-            const jekyllDate = date.replace('T', ' ') + ':00 +0800';
+            const jekyllDate = date.replace('T', ' ').slice(0, 16) + ':00 +0800';
+            const q = (v) => JSON.stringify(String(v).replace(/\r?\n/g, ' ').trim());
             
-            let fileContent = `---\nlayout: post\ntitle: "${title.replace(/"/g, '\\"')}"\ndate: ${jekyllDate}\ncategories: [${categories.map(c => `"${c}"`).join(', ')}]\n`;
-            if(seriesName) fileContent += `series: "${seriesName.replace(/"/g, '\\"')}"\n`;
-            if(chapterName) fileContent += `chapter_name: "${chapterName.replace(/"/g, '\\"')}"\n`;
-            if(badge && badge.toLowerCase() !== 'new') fileContent += `badge: "${badge.replace(/"/g, '\\"')}"\n`;
-            if(author) fileContent += `author: "${author.replace(/"/g, '\\"')}"\n`;
+            let fileContent = `---\nlayout: post\ntitle: ${q(title)}\ndate: ${jekyllDate}\ncategories: [${categories.map(c => q(c)).join(', ')}]\n`;
+            if(seriesName) fileContent += `series: ${q(seriesName)}\n`;
+            if(chapterName) fileContent += `chapter_name: ${q(chapterName)}\n`;
+            if(badge && badge.toLowerCase() !== 'new') fileContent += `badge: ${q(badge)}\n`;
+            if(author) fileContent += `author: ${q(author)}\n`;
             if(pinned) fileContent += `pinned: true\n`;
-            if(description) fileContent += `description: "${description.replace(/"/g, '\\"')}"\n`;
-            if(keywords) fileContent += `keywords: "${keywords.replace(/"/g, '\\"')}"\n`;
-            if(image) fileContent += `image: "${image.replace(/"/g, '\\"')}"\n`;
-            if(additionalFile) fileContent += `additional_file: "${additionalFile.replace(/"/g, '\\"')}"\n`;
-            if(references.length > 0) fileContent += `references: [${references.map(r => `"${r.replace(/"/g, '\\"')}"`).join(', ')}]\n`;
+            if(description) fileContent += `description: ${q(description)}\n`;
+            if(keywords) fileContent += `keywords: ${q(keywords)}\n`;
+            if(image) fileContent += `image: ${q(image)}\n`;
+            if(additionalFile) fileContent += `additional_file: ${q(additionalFile)}\n`;
+            if(references.length > 0) fileContent += `references: [${references.map(r => q(r)).join(', ')}]\n`;
             fileContent += `---\n${content}`;
 
             const url = `https://api.github.com/repos/abdullahbinfahad/writings/contents/${finalFilename}`;
             statusEl.innerText = 'Saving...';
             
             try {
-                let shaToSend = currentPostSha;
+                const oldPath = currentFilename ? `_posts/${currentFilename}` : null;
+                const isRename = !!(currentPostSha && oldPath && oldPath !== finalFilename);
+                let shaToSend = isRename ? null : currentPostSha;
                 if (!shaToSend || shaToSend === 'null' || shaToSend === 'undefined') {
                     try { const getRes = await fetch(url, { headers: { 'Authorization': `token ${token}` } }); if(getRes.status === 200) { const data = await getRes.json(); shaToSend = data.sha; } } catch(e) {}
                 }
@@ -759,8 +765,12 @@
                     body: JSON.stringify(bodyData)
                 });
 
+                if(res.ok && isRename) {
+                    try { await fetch(`https://api.github.com/repos/abdullahbinfahad/writings/contents/${oldPath}`, { method: 'DELETE', headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ sha: currentPostSha, message: `Moved post to ${finalFilename}` }) }); } catch(e) {}
+                    shaToSend = shaToSend || 'renamed';
+                }
                 if(res.ok) {
-                    statusEl.innerHTML = `✅ Success! <a href="https://posts.abdullahbinfahad.info" target="_blank">View Blog</a>`;
+                    statusEl.innerHTML = `✅ Success! Live in about a minute — <a href="https://posts.abdullahbinfahad.info/${finalSlug}/" target="_blank">open the post</a>`;
                     statusEl.className = 'success';
                     titleInput.value = ''; easyMDE.value(''); catInput.value = ''; seriesNameInput.value = '';
                     chapterNameInput.value = ''; badgeInput.value = '';
@@ -775,7 +785,7 @@
                     if(shaToSend) {
                         setTimeout(() => {
                             currentPostSha = null;
-                            saveBtn.innerText = 'Publish New Post'; saveBtn.style.background = '#a82e1d';
+                            saveBtn.innerText = 'Publish New Post'; saveBtn.style.background = '';
                             deleteBtn.style.display = 'none'; loadPostList();
                         }, 3000);
                     }
