@@ -1,0 +1,23 @@
+---
+layout: default
+title: Page not found
+description: This page doesn't exist — but there's plenty more to read.
+permalink: /404.html
+sitemap: false
+---
+<section class="page-hero notfound">
+    <div class="wrap">
+        <span class="big-404">404</span>
+        <h1 class="page-title">This page wandered off.</h1>
+        <p class="page-lead">The link may be old or mistyped. Here are some recent pieces instead.</p>
+        <div class="hero-actions"><a class="btn btn-pri" href="/">Back to writings</a><a class="btn btn-ghost" href="/archive.html">Open the archive</a></div>
+    </div>
+</section>
+<section class="wrap related">
+    <div class="grid grid-3">
+        {% for post in site.posts limit:3 %}
+            {% assign tone = forloop.index %}
+            {% include post-card.html post=post tone=tone %}
+        {% endfor %}
+    </div>
+</section>

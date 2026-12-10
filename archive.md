@@ -1,41 +1,50 @@
 ---
 layout: default
-title: Archives
+title: Archive
+description: Every piece by Abdullah Bin Fahad, organised by date, topic and series.
 permalink: /archive.html
 ---
-<div class="archive-layout fade-in">
-    
-    <!-- LEFT COLUMN: Timeline Accordion -->
-    <div class="archive-timeline">
-        <h2 class="archive-section-title"><i class="fas fa-clock"></i> By Timeline</h2>
+{% assign cat_count = site.categories | size %}
+<section class="page-hero">
+    <div class="wrap">
+        <span class="eyebrow reveal">Archive</span>
+        <h1 class="page-title reveal">Everything I've written, <em class="grad">organised.</em></h1>
+        <p class="page-lead reveal">{{ site.posts.size }} pieces across {{ cat_count }} topics — browse by timeline, by topic, or follow a story series from the first chapter.</p>
+        <div class="chips chips-scroll jump reveal">
+            <a class="chip" href="#timeline">Timeline</a>
+            <a class="chip" href="#topics">Topics</a>
+            <a class="chip" href="#series">Stories &amp; series</a>
+            <a class="chip" href="#poetry">Poetry</a>
+        </div>
+    </div>
+</section>
+
+<div class="wrap archive-grid">
+    <section class="archive-col" id="timeline">
+        <h2 class="block-title"><span class="bt-ic">◷</span>Timeline</h2>
         {% assign postsByYear = site.posts | group_by_exp:"post", "post.date | date: '%Y'" %}
         {% for year in postsByYear %}
-            <h3 id="{{ year.name }}" class="archive-year-head">{{ year.name }}</h3>
+            <h3 class="year" id="{{ year.name }}">{{ year.name }}</h3>
             {% assign postsByMonth = year.items | group_by_exp:"post", "post.date | date: '%B'" %}
             {% for month in postsByMonth %}
-            <div class="month-item">
-                <!-- ✅ FIX: Added the missing ID so the sidebar link can find it -->
-                <div class="month-header" id="{{ month.name | slugify }}" data-date="{{ year.name }}-{{ month.name | date: '%m' }}">
-                    <span class="month-name">{{ month.name }} <span style="font-weight:400; color:#6b7280; font-size:0.8rem;">({{ month.items.size }} posts)</span></span>
-                    <span class="arrow"><i class="fas fa-chevron-right"></i></span>
-                </div>
-                <div class="month-content">
-                    <ul class="archive-list">
+            {% assign month_key = month.name | append: ' ' | append: year.name %}
+            <div class="acc" data-date="{{ year.name }}-{{ month.items.first.date | date: '%m' }}">
+                <button class="acc-head" type="button" id="{{ month_key | slugify }}" aria-expanded="false">
+                    <span><b>{{ month.name }}</b> <small>{{ month.items.size }} {% if month.items.size == 1 %}piece{% else %}pieces{% endif %}</small></span>
+                    <svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+                <div class="acc-body">
+                    <ul class="post-rows">
                         {% for post in month.items %}
+                        {% assign part_label = '' %}
                         {% if post.series %}
-                            {% assign series_posts = site.posts | where: "series", post.series | sort: "date" %}
-                            {% for sp in series_posts %}
-                                {% if sp.url == post.url %}
-                                    {% assign part_index = forloop.index0 %}
-                                    {% break %}
-                                {% endif %}
-                            {% endfor %}
-                        {% else %}
-                            {% assign part_index = 0 %}
+                            {% assign sp_list = site.posts | where: "series", post.series | sort: "date" %}
+                            {% for sp in sp_list %}{% if sp.url == post.url %}{% assign part_label = forloop.index | prepend: ' · Part ' %}{% endif %}{% endfor %}
                         {% endif %}
-                        <li>
-                            <a href="{{ post.url }}">{{ post.title }}{% if post.series %} (Part {{ part_index | plus: 1 }}){% endif %}</a>
-                            <span class="archive-date">{{ post.date | date: "%b %d" }}</span>
+                        <li data-title="{{ post.title | escape }}">
+                            <span class="row-date">{{ post.date | date: "%b %d" }}</span>
+                            <a href="{{ post.url }}">{{ post.title }}{{ part_label }}</a>
+                            <span class="row-cat">{{ post.categories | first }}</span>
                         </li>
                         {% endfor %}
                     </ul>
@@ -43,142 +52,78 @@ permalink: /archive.html
             </div>
             {% endfor %}
         {% endfor %}
-    </div>
+    </section>
 
-    <!-- RIGHT COLUMN -->
-    <div class="archive-categories" style="display: flex; flex-wrap: wrap; gap: 2rem; padding: 0; background: transparent; border: none; border-radius: 0;">
-        
-        <div class="archive-card story-hub" style="flex: 1 1 280px; min-width: 240px;">
-            <h2 class="archive-section-title" style="margin-bottom: 1rem;"><i class="fas fa-book-open"></i> Stories & Novels</h2>
+    <div class="archive-side">
+        <section class="panel" id="series">
+            <h2 class="block-title"><span class="bt-ic">❖</span>Stories &amp; series</h2>
             {% assign series_map = site.posts | group_by_exp:"post", "post.series" %}
             {% assign has_series = false %}
             {% for series in series_map %}
                 {% if series.name != "" and series.name != nil %}
                     {% assign has_series = true %}
-                    <div class="story-series" id="{{ series.name | slugify }}">
-                        <div class="series-header">
-                            <span class="series-title">{{ series.name }}</span>
-                            <span class="series-count">({{ series.items.size }} parts)</span>
-                        </div>
-                        <ul class="series-parts">
+                    <div class="series-item" id="{{ series.name | slugify }}">
+                        <div class="series-head"><b>{{ series.name }}</b><small>{{ series.items.size }} parts</small></div>
+                        <ol class="series-parts">
                             {% assign sorted_parts = series.items | sort: "date" %}
                             {% for post in sorted_parts %}
-                            <li>
-                                <a href="{{ post.url }}">
-                                    {% if post.chapter_name %}
-                                        {{ post.chapter_name }}
-                                    {% else %}
-                                        Part {{ forloop.index }}: {{ post.title }}
-                                    {% endif %}
-                                </a>
-                            </li>
+                            <li><a href="{{ post.url }}">{% if post.chapter_name %}{{ post.chapter_name }}{% else %}{{ post.title }}{% endif %}</a></li>
                             {% endfor %}
-                        </ul>
+                        </ol>
                     </div>
                 {% endif %}
             {% endfor %}
-            {% if has_series == false %}
-            <p style="color: #6b7280; font-size: 0.9rem; font-family: 'Inter', sans-serif;">No novels or series published yet.</p>
-            {% endif %}
-        </div>
+            {% if has_series == false %}<p class="muted small">No multi-part series yet — novels and serial stories will appear here.</p>{% endif %}
+        </section>
 
-        <div class="archive-card" style="flex: 1 1 280px; min-width: 240px;">
-            <h2 class="archive-section-title" style="margin-bottom: 1rem;"><i class="fas fa-feather"></i> Poetry</h2>
-            {% assign poems = site.categories.Poetry %}
-            {% if poems and poems.size > 0 %}
-                {% assign sorted_poems = poems | sort: 'date' | reverse %}
-                <ul class="archive-list" style="list-style: none; padding: 0; margin: 0;">
-                {% for poem in sorted_poems %}
-                    <li style="padding: 0.4rem 0; border-bottom: 1px dashed #e5e7eb; display: flex; justify-content: space-between;">
-                        <a href="{{ poem.url }}">{{ poem.title }}</a>
-                        <span class="archive-date" style="font-size:0.8rem; color:#6b7280;">{{ poem.date | date: "%b %d, %Y" }}</span>
-                    </li>
+        <section class="panel" id="poetry">
+            <h2 class="block-title"><span class="bt-ic">✎</span>Poetry</h2>
+            {% assign poems = site.categories.Poetry %}{% assign poem_count = poems | size %}
+            {% if poem_count > 0 %}
+                <ul class="post-rows compact">
+                {% for poem in poems %}
+                    <li><span class="row-date">{{ poem.date | date: "%b %d" }}</span><a href="{{ poem.url }}">{{ poem.title }}</a></li>
                 {% endfor %}
                 </ul>
             {% else %}
-            <p style="color: #6b7280; font-size: 0.9rem; font-family: 'Inter', sans-serif;">No poems published yet.</p>
+                <p class="muted small">No poems published yet.</p>
             {% endif %}
-        </div>
+        </section>
 
-        <div class="archive-card" style="flex: 1 1 280px; min-width: 240px;">
-            <h2 class="archive-section-title" style="margin-bottom: 1rem;"><i class="fas fa-folder-open"></i> By Category</h2>
-            {% if site.categories %}
-                {% assign categories = site.categories | sort %}
-                {% for category in categories %}
-                    <div class="category-folder" id="{{ category[0] | slugify }}">
-                        <div class="folder-header">
-                            <span class="folder-icon">📁</span>
-                            <span class="folder-name">{{ category[0] }}</span>
-                            <span class="folder-count">({{ category[1].size }})</span>
-                        </div>
-                        <ul class="folder-contents">
-                            {% assign displayed_series = "" %}
-                            {% for post in category[1] %}
-                                {% if post.series %}
-                                    {% unless displayed_series contains post.series %}
-                                        {% assign displayed_series = displayed_series | append: "|" | append: post.series %}
-                                        <li><a href="#{{ post.series | slugify }}">{{ post.series }}</a></li>
-                                    {% endunless %}
-                                {% else %}
-                                    <li><a href="{{ post.url }}">{{ post.title }}</a></li>
-                                {% endif %}
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <p style="color: #6b7280; font-size: 0.9rem; font-family: 'Inter', sans-serif;">No categories found.</p>
-            {% endif %}
-        </div>
-
+        <section class="panel" id="topics">
+            <h2 class="block-title"><span class="bt-ic">#</span>Topics</h2>
+            {% assign categories = site.categories | sort %}
+            {% for category in categories %}
+            <details class="topic" id="{{ category[0] | slugify }}">
+                <summary><span>{{ category[0] }}</span><small>{{ category[1].size }}</small></summary>
+                <ul>
+                    {% assign displayed_series = "" %}
+                    {% for post in category[1] %}
+                        {% if post.series %}
+                            {% unless displayed_series contains post.series %}
+                                {% assign displayed_series = displayed_series | append: "|" | append: post.series %}
+                                <li><a href="#{{ post.series | slugify }}">{{ post.series }} <em>(series)</em></a></li>
+                            {% endunless %}
+                        {% else %}
+                            <li><a href="{{ post.url }}">{{ post.title }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endfor %}
+        </section>
     </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const headers = document.querySelectorAll('.month-header');
-    
-    // 1. Find the latest month header
-    let latestDate = '';
-    headers.forEach(header => {
-        const dateStr = header.dataset.date;
-        if (dateStr > latestDate) {
-            latestDate = dateStr;
-        }
-    });
-
-    // 2. CRITICAL FIX: Use setTimeout to let mobile browsers calculate layout first
-    setTimeout(() => {
-        headers.forEach(header => {
-            const content = header.nextElementSibling;
-            if (header.dataset.date === latestDate) {
-                header.classList.add('open');
-                // Ensure smooth slide animation by relying on CSS transition
-                content.style.maxHeight = content.scrollHeight + 'px';
-            }
-
-            // 3. Accordion toggle for touch/click
-            header.addEventListener('click', function() {
-                const content = this.nextElementSibling;
-                this.classList.toggle('open');
-                if (this.classList.contains('open')) {
-                    content.style.maxHeight = content.scrollHeight + 'px';
-                } else {
-                    content.style.maxHeight = null;
-                }
-            });
-        });
-    }, 150); // 150ms delay guarantees animation works on Safari/iOS
-
-    // 4. Auto-scroll to anchor
-    if (window.location.hash) {
-        const target = document.querySelector(window.location.hash);
-        if (target) {
-            // We have to ensure the element is visible (or scrolling works even if collapsed).
-            setTimeout(() => {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 500);
-        }
-    }
-});
+(function(){
+    var accs=[].slice.call(document.querySelectorAll('.acc'));
+    function setOpen(a,o){a.classList.toggle('open',o);a.querySelector('.acc-head').setAttribute('aria-expanded',o)}
+    var latest='';accs.forEach(function(a){if(a.dataset.date>latest)latest=a.dataset.date});
+    accs.forEach(function(a){if(a.dataset.date===latest)setOpen(a,true);a.querySelector('.acc-head').addEventListener('click',function(){setOpen(a,!a.classList.contains('open'))})});
+    function openHash(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var t=document.getElementById(h);if(!t)return;
+        var acc=t.closest('.acc');if(acc)setOpen(acc,true);if(t.tagName==='DETAILS')t.open=true;
+        setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'})},120)}
+    openHash();window.addEventListener('hashchange',openHash);
+})();
 </script>

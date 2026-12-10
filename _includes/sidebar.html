@@ -1,0 +1,42 @@
+<aside class="sidebar">
+    <section class="widget author-card reveal">
+        <img src="/assets/uploads/abdullahbinfahad.jpg" alt="Abdullah Bin Fahad" width="72" height="72" loading="lazy">
+        <h3>Abdullah Bin Fahad</h3>
+        <p class="muted">Founder of ZCH Sourcing and Automation Engineering student in Nanjing. I write about life, philosophy, society and the ideas I can't stop thinking about.</p>
+        <div class="author-links">
+            <a class="btn btn-ghost btn-sm" href="https://abdullahbinfahad.info/" target="_blank" rel="noopener">Portfolio ↗</a>
+            <a class="btn btn-ghost btn-sm" href="mailto:{{ site.email }}">Email</a>
+        </div>
+    </section>
+
+    <section class="widget widget-accent reveal">
+        <h3>Have a story to share?</h3>
+        <p>Send a guest post, essay or letter — I read every submission.</p>
+        <button class="btn btn-light btn-block" type="button" data-open-upload>Submit your writing</button>
+    </section>
+
+    <section class="widget reveal">
+        <h3 class="widget-title">Topics</h3>
+        <div class="chips">
+            {% assign categories = site.categories | sort %}
+            {% for category in categories %}
+                <a class="chip" href="/archive.html#{{ category[0] | slugify }}">{{ category[0] }} <small>{{ category[1].size }}</small></a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="widget reveal">
+        <h3 class="widget-title">Archive</h3>
+        <ul class="month-list">
+            {% assign postsByMonth = site.posts | group_by_exp:"post", "post.date | date: '%B %Y'" %}
+            {% for month in postsByMonth %}
+                <li><a href="/archive.html#{{ month.name | slugify }}"><span>{{ month.name }}</span><small>{{ month.items.size }}</small></a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="widget widget-center reveal">
+        <h3 class="widget-title">Support my writing</h3>
+        <a class="btn btn-kofi btn-block" href="https://ko-fi.com/A8M4245EW9" target="_blank" rel="noopener">☕ Buy me a coffee on Ko-fi</a>
+    </section>
+</aside>

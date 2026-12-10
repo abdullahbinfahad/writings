@@ -1,192 +1,164 @@
 ---
 layout: default
 ---
-<style>
-    /* Makes Related Posts cards wider & horizontal */
-    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.8rem; width: 100%; }
-    .post-references ul { list-style: none !important; padding-left: 0 !important; margin: 0; }
-    .post-references ul li { font-family: var(--font-sans); font-size: 0.8rem; color: #4b5563; line-height: 1.6; padding: 0.2rem 0; }
-    .post-references h4 { font-size: 0.9rem; font-family: var(--font-sans); color: #1a1a1a; margin-bottom: 0.4rem; }
-    
-    .featured-image-wrapper {
-        position: relative; width: 100% !important; aspect-ratio: 16 / 9 !important;
-        border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb; margin: 0;
-        background: #faf7f2; display: block !important; box-sizing: border-box;
-    }
-    .featured-image-wrapper img, .featured-image-wrapper video {
-        width: 100% !important; height: 100% !important; object-fit: cover !important;
-        display: block; vertical-align: top; box-sizing: border-box;
-    }
-    .media-figure figcaption {
-        font-family: var(--font-sans); font-size: 0.9rem; color: #6b7280;
-        text-align: center; padding-top: 0; /* REMOVED THE GAP */
-        margin-top: 0;
-        line-height: 1.4; font-style: italic; max-width: 100%;
-    }
-</style>
+{% assign words = content | strip_html | number_of_words %}
+{% assign mins = words | divided_by: 200 | plus: 1 %}
+{% assign clean_desc = page.description | strip_html | remove: '"' | strip %}
+{% assign share_url = page.url | absolute_url %}
+{% assign wa_text = page.title | append: ' ' | append: share_url %}
+{% assign part_now = 0 %}{% assign part_total = 0 %}
+{% if page.series %}
+    {% assign series_posts = site.posts | where_exp:"post", "post.series == page.series" | sort: "date" %}
+    {% assign part_total = series_posts.size %}
+    {% for sp in series_posts %}{% if sp.url == page.url %}{% assign part_now = forloop.index %}{% endif %}{% endfor %}
+{% endif %}
 
-<div class="reading-progress" id="readingProgress"></div>
-<div class="post-layout">
-    <article class="post-article fade-in">
-        <h1 class="premium-headline">{{ page.title }}</h1>
-        {% if page.chapter_name %}
-        <div class="chapter-subtitle" style="font-family: var(--font-sans); font-size: 1.2rem; color: #6b7280; margin-bottom: 1.5rem; border-left: 4px solid #a82e1d; padding-left: 1rem; padding-top: 0.25rem; padding-bottom: 0.25rem; background: #faf7f2;">
-            {{ page.chapter_name }}
+<article class="article" data-title="{{ page.title | escape }}">
+    <header class="article-head wrap-narrow">
+        <nav class="crumbs reveal" aria-label="Breadcrumb">
+            <a href="/">Writings</a><span>/</span>
+            {% if page.categories.size > 0 %}<a href="/archive.html#{{ page.categories.first | slugify }}">{{ page.categories.first }}</a>{% else %}<span>Post</span>{% endif %}
+        </nav>
+        <div class="card-tags reveal">
+            {% for c in page.categories %}<a class="tag" href="/archive.html#{{ c | slugify }}">{{ c }}</a>{% endfor %}
+            {% if page.series %}<span class="tag tag-pin">{{ page.series }} · Part {{ part_now }} of {{ part_total }}</span>{% endif %}
+            <span class="tag tag-lang lang">English</span>
         </div>
-        {% endif %}
+        <h1 class="article-title reveal">{{ page.title }}</h1>
+        {% if page.chapter_name %}<p class="chapter reveal">{{ page.chapter_name }}</p>{% endif %}
+        {% if clean_desc != '' and clean_desc != page.title %}<p class="article-dek reveal">{{ clean_desc }}</p>{% endif %}
+        <div class="byline reveal">
+            <img src="/assets/uploads/abdullahbinfahad.jpg" alt="" width="44" height="44">
+            <div>
+                <b>Abdullah Bin Fahad</b>
+                <span>{{ page.date | date: "%B %d, %Y" }} <i>·</i> {{ mins }} min read{% if page.location %} <i>·</i> {{ page.location }}{% endif %}</span>
+            </div>
+            <div class="share" aria-label="Share">
+                <button class="icon-btn" type="button" data-copy="{{ page.url | absolute_url }}" aria-label="Copy link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+                <a class="icon-btn" href="https://x.com/intent/tweet?text={{ page.title | url_encode }}&url={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on X"><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+                <a class="icon-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
+                <a class="icon-btn" href="https://wa.me/?text={{ wa_text | url_encode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></a>
+            </div>
+        </div>
+    </header>
 
-        <figure class="media-figure" style="margin: 0 0 1.5rem 0; width: 100%; max-width: 760px; margin-left: auto; margin-right: auto;">
-            {% if page.image or page.attachment %}
-            <div class="featured-image-wrapper">
-                {% if page.image %}<img src="{{ page.image | relative_url }}" alt="{{ page.title }}" loading="lazy">
-                {% elsif page.attachment %}
-                    {% assign ext = page.attachment | split: '.' | last | downcase %}
-                    {% if ext == 'png' or ext == 'jpg' or ext == 'jpeg' or ext == 'gif' or ext == 'webp' or ext == 'svg' %}
-                        <img src="{{ page.attachment | relative_url }}" alt="{{ page.title }}" loading="lazy">
-                    {% elsif ext == 'mp4' or ext == 'webm' or ext == 'ogv' %}
-                        <video src="{{ page.attachment | relative_url }}" controls loading="lazy"></video>
-                    {% endif %}
+    {% if page.image or page.attachment %}
+    <figure class="article-cover wrap-wide reveal">
+        <div class="cover-frame">
+            {% if page.image %}<img src="{{ page.image | relative_url }}" alt="{{ page.title | escape }}">
+            {% elsif page.attachment %}
+                {% assign ext = page.attachment | split: '.' | last | downcase %}
+                {% if ext == 'png' or ext == 'jpg' or ext == 'jpeg' or ext == 'gif' or ext == 'webp' or ext == 'svg' %}
+                    <img src="{{ page.attachment | relative_url }}" alt="{{ page.title | escape }}">
+                {% elsif ext == 'mp4' or ext == 'webm' or ext == 'ogv' %}
+                    <video src="{{ page.attachment | relative_url }}" controls preload="metadata"></video>
                 {% endif %}
-            </div>
-            {% if page.caption or page.image_caption %}
-            <figcaption>{{ page.caption | default: page.image_caption }}</figcaption>
             {% endif %}
-            {% endif %}
-        </figure>
-
-        {% if page.attachment %}
-            {% assign ext = page.attachment | split: '.' | last | downcase %}
-            {% if ext == 'pdf' %}<div class="attachment-viewer"><iframe src="{{ page.attachment }}" title="PDF Reader"></iframe></div>{% endif %}
-        {% endif %}
-        {% if page.location %}<div class="post-location"><i class="fas fa-map-marker-alt"></i> {{ page.location }}</div>{% endif %}
-        
-        <div class="post-meta" style="font-size: 0.85rem; color: #6b7280; font-family: var(--font-sans); border-bottom: 1px solid #e5e7eb; padding-bottom: 1.2rem; margin-bottom: 2.5rem;">
-            <span class="post-date"><i class="far fa-calendar-alt"></i> {{ page.date | date: "%B %d, %Y" }}</span>
-            {% if page.author %}<span class="post-author"><i class="fas fa-user"></i> {{ page.author }}</span>{% endif %}
-            {% if page.categories.size > 0 %}<span class="post-cats"><i class="fas fa-folder-open"></i> {{ page.categories | join: ", " }}</span>{% endif %}
         </div>
+        {% if page.caption or page.image_caption %}<figcaption>{{ page.caption | default: page.image_caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
 
-        <div class="premium-body-wrapper"><div class="post-body justified-text">{{ content }}</div></div>
+    <div class="article-layout wrap">
+        <aside class="toc-col" aria-label="On this page">
+            <div class="toc" id="toc" hidden>
+                <h4>On this page</h4>
+                <ol id="tocList"></ol>
+            </div>
+        </aside>
 
-        {% if page.references %}
-        <div class="post-references"><h4><i class="fas fa-bookmark"></i> References & Links</h4><ul>{% for ref in page.references %}<li>{{ ref }}</li>{% endfor %}</ul></div>
-        {% endif %}
+        <div class="article-main">
+            {% if page.attachment %}
+                {% assign ext = page.attachment | split: '.' | last | downcase %}
+                {% if ext == 'pdf' %}<div class="pdf-frame"><iframe src="{{ page.attachment }}" title="PDF reader"></iframe></div>{% endif %}
+            {% endif %}
 
-        {% if page.series %}
-        <div class="series-navigation reveal">
-            <h3><i class="fas fa-layer-group"></i> {{ page.series }} Series</h3>
-            <div class="series-links">
-                {% assign series_posts = site.posts | where_exp:"post", "post.series == page.series" | sort: "date" %}
-                {% assign prev_post = nil %}{% assign next_post = nil %}{% assign found_self = false %}{% assign total_parts = series_posts.size %}{% assign current_part = 0 %}
-                {% for post in series_posts %}
-                    {% if found_self %}{% assign next_post = post %}{% break %}{% endif %}
-                    {% if post.url == page.url %}{% assign found_self = true %}{% assign current_part = forloop.index0 | plus: 1 %}{% else %}{% assign prev_post = post %}{% endif %}
-                {% endfor %}
-                <div class="prev-next-wrapper">
-                    {% if prev_post %}<a href="{{ prev_post.url }}" class="series-btn prev-btn"><i class="fas fa-arrow-left"></i> Previous Part</a>{% else %}<span class="series-btn disabled">Start of Series</span>{% endif %}
-                    <span class="part-indicator">Part {{ current_part }} of {{ total_parts }}</span>
-                    {% if next_post %}<a href="{{ next_post.url }}" class="series-btn next-btn">Next Part <i class="fas fa-arrow-right"></i></a>{% else %}<span class="series-btn disabled">End of Series</span>{% endif %}
+            <div class="premium-body-wrapper"><div class="post-body prose" id="prose">{{ content }}</div></div>
+
+            {% if page.references %}
+            <div class="refs">
+                <h4>References &amp; notes</h4>
+                <ul>{% for ref in page.references %}<li>{{ ref }}</li>{% endfor %}</ul>
+            </div>
+            {% endif %}
+
+            {% if page.series %}
+            {% assign prev_part = nil %}{% assign next_part = nil %}{% assign found = false %}
+            {% for sp in series_posts %}
+                {% if found %}{% assign next_part = sp %}{% break %}{% endif %}
+                {% if sp.url == page.url %}{% assign found = true %}{% else %}{% assign prev_part = sp %}{% endif %}
+            {% endfor %}
+            <section class="series-box reveal">
+                <span class="eyebrow">Series</span>
+                <h3>{{ page.series }}</h3>
+                <div class="series-bar"><i style="width: {{ part_now | times: 100 | divided_by: part_total }}%"></i></div>
+                <p class="muted">Part {{ part_now }} of {{ part_total }}</p>
+                <div class="series-nav">
+                    {% if prev_part %}<a class="btn btn-ghost" href="{{ prev_part.url }}">← Previous part</a>{% else %}<span class="btn btn-ghost is-disabled">Start of series</span>{% endif %}
+                    {% if next_part %}<a class="btn btn-pri" href="{{ next_part.url }}">Next part →</a>{% else %}<span class="btn btn-ghost is-disabled">Latest part</span>{% endif %}
                 </div>
-            </div>
-        </div>
-        {% endif %}
+            </section>
+            {% endif %}
 
-        <!-- RELATED POSTS WITH FIXED PART NUMBERS -->
-        <div class="related-posts-section reveal">
-            <h3><i class="fas fa-bolt"></i> You might also like...</h3>
-            <div class="related-grid">
-                {% assign related_posts = site.categories[page.categories.first] | where_exp:"post", "post.url != page.url" %}
-                {% if related_posts.size == 0 %}{% assign related_posts = site.posts | where_exp:"post", "post.url != page.url" | limit: 4 %}{% endif %}
-                {% for post in related_posts limit:4 %}
-                    {% assign part_index = 0 %}
-                    {% if post.series %}
-                        <!-- FIXED LOGIC: Filter and sort the series posts, then find the index -->
-                        {% assign series_posts = site.posts | where_exp:"p", "p.series == post.series" | sort: "date" %}
-                        {% for sp in series_posts %}
-                            {% if sp.url == post.url %}
-                                {% assign part_index = forloop.index0 %}
-                                {% break %}
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                <a href="{{ post.url }}" class="related-card reveal">
-                    <h4>{{ post.title }}{% if post.series %} (Part {{ part_index | plus: 1 }}){% endif %}</h4>
-                    <span class="related-date"><i class="far fa-calendar-alt"></i> {{ post.date | date: "%b %d, %Y" }}</span>
-                </a>
-                {% endfor %}
-            </div>
-        </div>
+            <div class="end-mark" aria-hidden="true">✦</div>
 
-        <div class="post-footer-nav"><a href="{{ site.url }}">&larr; Back to Home</a></div>
-    </article>
+            <section class="author-box reveal">
+                <img src="/assets/uploads/abdullahbinfahad.jpg" alt="Abdullah Bin Fahad" width="72" height="72" loading="lazy">
+                <div>
+                    <span class="eyebrow">Written by</span>
+                    <h3>Abdullah Bin Fahad</h3>
+                    <p class="muted">Founder of ZCH Sourcing and Automation Engineering student at Nanjing Tech University. Writes essays, stories and reflections in English and বাংলা.</p>
+                    <div class="author-links">
+                        <a class="btn btn-ghost btn-sm" href="https://abdullahbinfahad.info/" target="_blank" rel="noopener">Portfolio ↗</a>
+                        <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ page.url | absolute_url }}">Copy link</button>
+                        <button class="btn btn-pri btn-sm" type="button" data-open-upload>Submit your writing</button>
+                    </div>
+                </div>
+            </section>
 
-    <aside class="post-sidebar fade-in">
-        <div class="sidebar-widget reveal contact-widget">
-            <h3><i class="fas fa-paper-plane"></i> Upload Your Content</h3><p>Got a story, guest post, or letter?</p>
-            <button id="openUploadForm" class="contact-btn" style="width:100%; border:none; cursor:pointer; background:#a82e1d; color:white; padding:12px; border-radius:30px; font-weight:600;">Upload Your Content</button>
+            <nav class="prev-next reveal" aria-label="More posts">
+                {% if page.previous %}<a href="{{ page.previous.url }}" class="pn"><small>← Older</small><b>{{ page.previous.title }}</b></a>{% else %}<span></span>{% endif %}
+                {% if page.next %}<a href="{{ page.next.url }}" class="pn pn-next"><small>Newer →</small><b>{{ page.next.title }}</b></a>{% endif %}
+            </nav>
         </div>
-        <div class="sidebar-widget reveal">
-            <h3><i class="fas fa-archive"></i> Monthly Archive</h3>
-            <ul class="archive-list-sidebar">{% assign postsByMonth = site.posts | group_by_exp:"post", "post.date | date: '%B %Y'" %}{% for month in postsByMonth %}<li><a href="/archive.html#{{ month.name | slugify }}">{{ month.name }} ({{ month.items.size }})</a></li>{% endfor %}</ul>
-        </div>
-        <div class="sidebar-widget reveal">
-            <h3><i class="fas fa-tags"></i> Categories</h3>
-            <div class="category-cloud">{% assign categories = site.categories | sort %}{% for category in categories %}<a href="/archive.html#{{ category[0] | slugify }}" class="cat-tag">{{ category[0] }}</a>{% endfor %}</div>
-        </div>
-        <div class="sidebar-widget reveal" style="text-align: center; padding: 1.5rem;">
-            <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
-            <script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#c4bbb5', 'A8M4245EW9');kofiwidget2.draw();</script>
-        </div>
-    </aside>
-</div>
-
-<div id="uploadModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
-    <div class="modal-box" style="background:#faf7f2; max-width:500px; width:90%; padding:35px; border-radius:20px; position:relative; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
-        <span id="closeModal" style="position:absolute; top:15px; right:20px; font-size:28px; cursor:pointer; color:#64748b;">&times;</span>
-        <h2 style="color:#a82e1d; margin-top:0; border-left:4px solid #a82e1d; padding-left:12px;">Submit Your Story</h2>
-        <form action="https://formspree.io/f/xvzeyoqo" method="POST" style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
-            <input type="text" name="name" placeholder="Your Identity / Name" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%;">
-            <input type="email" name="email" placeholder="Your Email" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%;">
-            <textarea name="message" placeholder="Paste your content, post, or letter here..." rows="6" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%; resize:vertical;"></textarea>
-            <button type="submit" style="background:#a82e1d; color:white; border:none; padding:14px; border-radius:12px; font-size:1rem; font-weight:600; cursor:pointer;">Submit for Review</button>
-        </form>
     </div>
-</div>
+</article>
 
-<!-- INVISIBLE VIEW COUNTER (Shows data in editor.html but NOT publicly) -->
+<section class="wrap related">
+    <div class="section-head reveal">
+        <div><span class="eyebrow">Keep reading</span><h2>You might also like</h2></div>
+        <a class="link-arrow" href="/all-posts.html">All posts →</a>
+    </div>
+    <div class="grid grid-3">
+        {% assign related_posts = site.categories[page.categories.first] | where_exp:"post", "post.url != page.url" %}
+        {% if related_posts.size < 3 %}{% assign related_posts = site.posts | where_exp:"post", "post.url != page.url" %}{% endif %}
+        {% for post in related_posts limit:3 %}
+            {% assign tone = forloop.index | plus: 2 | modulo: 6 %}
+            {% include post-card.html post=post tone=tone %}
+        {% endfor %}
+    </div>
+</section>
+
 <script>
-    const urlPath = window.location.pathname.replace(/^\/|\/$/g, '');
-    if(urlPath) {
-        fetch(`https://api.countapi.xyz/hit/abdullahbinfahad_writings/${urlPath}`)
-            .then(response => {
-                if(response.ok) {
-                    console.log(`✅ View tracked successfully for: ${urlPath}`);
-                } else {
-                    console.warn(`⚠️ CountAPI returned ${response.status} for ${urlPath}`);
-                }
-            })
-            .catch(e => console.warn('🔴 CountAPI unavailable (Likely blocked by GFW). Views will not be counted.'));
+(function(){
+    /* table of contents from headings */
+    var prose=document.getElementById('prose'),hs=prose?[].slice.call(prose.querySelectorAll('h2,h3')):[];
+    if(hs.length>=2){var ol=document.getElementById('tocList');hs.forEach(function(h,i){if(!h.id)h.id='s-'+(i+1);var li=document.createElement('li');li.className=h.tagName==='H3'?'sub':'';var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();li.appendChild(a);ol.appendChild(li)});
+        document.getElementById('toc').hidden=false;
+        var links=[].slice.call(ol.querySelectorAll('a'));
+        if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});hs.forEach(function(h){io.observe(h)})}
+    } else { document.querySelector('.article-layout').classList.add('no-toc'); }
+    /* bengali body font */
+    if(/[ঀ-৿]/.test(document.querySelector('.article-title').textContent)) prose.setAttribute('lang','bn');
+    /* copy link */
+    document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-copy');
+        (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.classList.add('copied');var t=b.textContent;if(b.textContent.trim())b.textContent='Copied ✓';setTimeout(function(){b.classList.remove('copied');if(t.trim())b.textContent=t},1600)}).catch(function(){prompt('Copy this link:',u)})})});
+})();
+</script>
+
+<script>
+    var urlPath = window.location.pathname.replace(/^\/|\/$/g, '');
+    if (urlPath) {
+        fetch('https://api.countapi.xyz/hit/abdullahbinfahad_writings/' + urlPath).catch(function(){});
     }
 </script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const openBtn = document.getElementById('openUploadForm'); const modal = document.getElementById('uploadModal'); const closeBtn = document.getElementById('closeModal');
-    if(openBtn && modal) {
-        openBtn.addEventListener('click', function() { modal.style.display = 'flex'; });
-        if(closeBtn) closeBtn.addEventListener('click', function() { modal.style.display = 'none'; });
-        window.addEventListener('click', function(e) { if(e.target === modal) modal.style.display = 'none'; });
-    }
-});
-</script>
-
-<script>
-document.addEventListener('scroll', function() {
-    var h = document.documentElement;
-    var max = h.scrollHeight - h.clientHeight;
-    var bar = document.getElementById('readingProgress');
-    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
-}, { passive: true });
-</script>
-</body>
-</html>

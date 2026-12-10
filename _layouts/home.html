@@ -1,203 +1,93 @@
 ---
 layout: default
 ---
-<div class="post-layout fade-in">
-    <div class="post-article" style="min-width: 0;">
-        <div class="archive-controls">
-            <div class="search-wrapper">
-                <i class="fas fa-search search-icon"></i>
-                <input type="text" id="search-input" placeholder="Search titles, categories, content...">
+{% assign cat_count = site.categories | size %}
+<section class="hero">
+    <div class="hero-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow reveal">Essays · Stories · Reflections</span>
+            <h1 class="hero-title reveal">Thoughts worth <em class="grad">keeping.</em></h1>
+            <blockquote class="epigraph reveal">“Knowing how to think is more valuable than knowing what to think.”<cite>— Abdullah Bin Fahad</cite></blockquote>
+            <p class="hero-lead reveal">A quiet corner for literature and philosophy — essays, stories and reflections in English and <span lang="bn">বাংলা</span> on existence, love, society and the questions that refuse to leave.</p>
+            <div class="hero-actions reveal">
+                <a class="btn btn-pri" href="#latest">Start reading</a>
+                <a class="btn btn-ghost" href="/archive.html">Browse the archive</a>
             </div>
-            <div class="category-filters">
-                <button class="cat-btn active" data-cat="all">All</button>
-                <div id="categories-list" class="category-list-wrapper"></div>
-            </div>
+            <dl class="hero-stats reveal">
+                <div><dt>{{ site.posts.size }}</dt><dd>Published pieces</dd></div>
+                <div><dt>{{ cat_count }}</dt><dd>Topics</dd></div>
+                <div><dt>2</dt><dd>Languages</dd></div>
+            </dl>
         </div>
-
-        <div class="post-grid" id="post-grid">
-            {% for post in site.posts limit:10 %}
-            {% assign part_index = 0 %}
-            {% assign total_parts = 0 %}
-            {% if post.series %}
-                {% assign series_posts = site.posts | where: "series", post.series | sort: "date" %}
-                {% assign total_parts = series_posts.size %}
-                {% for sp in series_posts %}
-                    {% if sp.url == post.url %}
-                        {% assign part_index = forloop.index0 %}
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-            
-            <div class="post-card reveal {% if post.pinned %}pinned{% endif %}" data-categories="{{ post.categories | join: ',' | downcase }}">
-                <div class="card-content">
-                    <!-- BADGE WRAPPER WITH BULLETPROOF AUTO "NEW" LOGIC -->
-                    <div class="badge-wrapper" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.5rem;">
-                        
-                        <!-- FIXED: Compares seconds directly to 604800 (7 days) to prevent floor rounding -->
-                        {% assign post_epoch = post.date | date: '%s' | plus: 0 %}
-                        {% assign now_epoch = site.time | date: '%s' | plus: 0 %}
-                        {% assign diff_seconds = now_epoch | minus: post_epoch %}
-                        {% if diff_seconds < 604800 %}
-                        <span class="badge-label badge-new">New</span>
-                        {% endif %}
-                        
-                        {% if post.pinned %}
-                        <span class="badge-label badge-featured">📌 Featured</span>
-                        {% endif %}
-                        
-                        {% if post.badge %}
-                        <span class="badge-label badge-{{ post.badge | downcase }}">{{ post.badge }}</span>
-                        {% endif %}
-                    </div>
-                    <!-- END BADGE WRAPPER -->
-
-                    <h2><a href="{{ post.url }}">{{ post.title }}{% if post.series %} (Part {{ part_index | plus: 1 }} of {{ total_parts }}){% endif %}</a></h2>
-                    <div class="post-meta">
-                        <span class="post-date"><i class="far fa-calendar-alt"></i> {{ post.date | date: "%B %d, %Y" }}</span>
-                        {% if post.author %}
-                        <span class="post-author"><i class="fas fa-user"></i> {{ post.author }}</span>
-                        {% endif %}
-                        {% if post.categories.size > 0 %}<span class="post-cats"><i class="fas fa-folder-open"></i> {{ post.categories | join: ", " }}</span>{% endif %}
-                    </div>
-                    <p class="post-excerpt">{{ post.excerpt | strip_html | truncate: 180 }}</p>
-                    <a href="{{ post.url }}" class="read-more">Continue Reading &rarr;</a>
-                </div>
-            </div>
-            {% endfor %}
+        <div class="hero-feature reveal">
+            {% assign featured = site.posts | where: "pinned", true | first %}
+            {% unless featured %}{% assign featured = site.posts.first %}{% endunless %}
+            <span class="feature-label">{% if featured.pinned %}Featured{% else %}Latest piece{% endif %}</span>
+            {% include post-card.html post=featured featured=true tone=1 %}
         </div>
-
-        <div class="divider-ornament reveal" aria-hidden="true"><span class="ornament-line"></span><span class="ornament-star">&#10022;</span><span class="ornament-line"></span></div>
-
-        <!-- NEW: SEE MORE BUTTON (Only appears if more than 10 posts exist) -->
-        {% if site.posts.size > 10 %}
-        <div class="see-more-wrapper">
-            <a href="/all-posts.html" class="see-more-btn">See More Posts &rarr;</a>
-        </div>
-        {% endif %}
     </div>
+</section>
 
-    <aside class="post-sidebar">
-        <div class="sidebar-widget reveal contact-widget">
-            <h3><i class="fas fa-paper-plane"></i> Upload Your Content</h3>
-            <p>Got a story, guest post, or letter?</p>
-            <button id="openUploadForm" class="contact-btn" style="width:100%; border:none; cursor:pointer; background:#a82e1d; color:white; padding:12px; border-radius:30px; font-weight:600;">Upload Your Content</button>
+<section class="wrap layout-grid" id="latest">
+    <div class="content-col">
+        <div class="section-head reveal">
+            <div>
+                <span class="eyebrow">Latest writings</span>
+                <h2>Fresh from the desk</h2>
+            </div>
+            <a class="link-arrow" href="/all-posts.html">All posts →</a>
         </div>
-        <div class="sidebar-widget reveal">
-            <h3><i class="fas fa-archive"></i> Monthly Archive</h3>
-            <ul class="archive-list-sidebar">
-                {% assign postsByMonth = site.posts | group_by_exp:"post", "post.date | date: '%B %Y'" %}
-                {% for month in postsByMonth %}
-                    <li><a href="/archive.html#{{ month.name | slugify }}">{{ month.name }} ({{ month.items.size }})</a></li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div class="sidebar-widget reveal">
-            <h3><i class="fas fa-tags"></i> Categories</h3>
-            <div class="category-cloud">
+
+        <div class="filters reveal">
+            <label class="search">
+                <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="search-input" placeholder="Search titles, topics…" aria-label="Search posts">
+            </label>
+            <div class="chips chips-scroll" id="catFilters">
+                <button class="chip on" type="button" data-cat="all">All</button>
                 {% assign categories = site.categories | sort %}
                 {% for category in categories %}
-                    <a href="/archive.html#{{ category[0] | slugify }}" class="cat-tag">{{ category[0] }}</a>
+                <button class="chip" type="button" data-cat="{{ category[0] | downcase | escape }}">{{ category[0] }}</button>
                 {% endfor %}
             </div>
         </div>
-        <div class="sidebar-widget reveal" style="text-align: center; padding: 1.5rem;">
-            <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
-            <script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#c4bbb5', 'A8M4245EW9');kofiwidget2.draw();</script>
-        </div>
-    </aside>
-</div>
 
-<div id="uploadModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
-    <div class="modal-box" style="background:#faf7f2; max-width:500px; width:90%; padding:35px; border-radius:20px; position:relative; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
-        <span id="closeModal" style="position:absolute; top:15px; right:20px; font-size:28px; cursor:pointer; color:#64748b;">&times;</span>
-        <h2 style="color:#a82e1d; margin-top:0; border-left:4px solid #a82e1d; padding-left:12px;">Submit Your Story</h2>
-        <form action="https://formspree.io/f/xvzeyoqo" method="POST" style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
-            <input type="text" name="name" placeholder="Your Identity / Name" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%;">
-            <input type="email" name="email" placeholder="Your Email" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%;">
-            <textarea name="message" placeholder="Paste your content, post, or letter here..." rows="6" required style="padding:14px; border:1px solid #d1d5db; border-radius:12px; font-family:inherit; width:100%; resize:vertical;"></textarea>
-            <button type="submit" style="background:#a82e1d; color:white; border:none; padding:14px; border-radius:12px; font-size:1rem; font-weight:600; cursor:pointer;">Submit for Review</button>
-        </form>
+        <div class="grid" id="post-grid">
+            {% for post in site.posts limit:12 %}
+                {% assign tone = forloop.index | modulo: 6 %}
+                {% include post-card.html post=post tone=tone excerpt=true %}
+            {% endfor %}
+        </div>
+        <p class="empty" id="emptyState" hidden>No posts match your search. <button class="linklike" type="button" id="resetFilters">Clear filters</button></p>
+
+        {% if site.posts.size > 12 %}
+        <div class="center reveal"><a class="btn btn-ghost" href="/all-posts.html">See all {{ site.posts.size }} posts →</a></div>
+        {% endif %}
     </div>
-</div>
+    {% include sidebar.html %}
+</section>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Modal Logic
-    const openBtn = document.getElementById('openUploadForm');
-    const modal = document.getElementById('uploadModal');
-    const closeBtn = document.getElementById('closeModal');
-    if(openBtn && modal) {
-        openBtn.addEventListener('click', function() { modal.style.display = 'flex'; });
-        if(closeBtn) closeBtn.addEventListener('click', function() { modal.style.display = 'none'; });
-        window.addEventListener('click', function(e) { if(e.target === modal) modal.style.display = 'none'; });
-    }
-
-    // --- ROBUST SEARCH & FILTER ENGINE ---
-    const searchInput = document.getElementById('search-input');
-    const postGrid = document.getElementById('post-grid');
-    const posts = Array.from(document.querySelectorAll('.post-card'));
-    const categoriesList = document.getElementById('categories-list');
-    
-    let searchData = null;
-    let currentCategory = 'all';
-
-    fetch('/search.json')
-        .then(res => res.json())
-        .then(data => { searchData = data; })
-        .catch(() => { console.log('Search JSON failed. Falling back to DOM search.'); });
-
-    function filterPosts(query = '', category = 'all') {
-        const lowerQuery = query.toLowerCase().trim();
-        posts.forEach(post => {
-            const postCats = post.dataset.categories.split(',').map(c => c.trim());
-            const matchCat = category === 'all' || postCats.includes(category);
-            let matchSearch = true;
-            if(lowerQuery) {
-                if(searchData) {
-                    const url = post.querySelector('h2 a').getAttribute('href');
-                    const matched = searchData.find(item => item.url === url);
-                    if(matched) {
-                        matchSearch = matched.title.toLowerCase().includes(lowerQuery) ||
-                                     matched.excerpt.toLowerCase().includes(lowerQuery) ||
-                                     matched.categories.toLowerCase().includes(lowerQuery);
-                    } else {
-                        matchSearch = false;
-                    }
-                } else {
-                    const title = post.querySelector('h2 a').textContent.toLowerCase();
-                    const excerpt = post.querySelector('.post-excerpt') ? post.querySelector('.post-excerpt').textContent.toLowerCase() : '';
-                    const catsStr = post.dataset.categories.toLowerCase();
-                    matchSearch = title.includes(lowerQuery) || excerpt.includes(lowerQuery) || catsStr.includes(lowerQuery);
-                }
-            }
-            post.style.display = (matchCat && matchSearch) ? 'flex' : 'none';
+(function(){
+    var input=document.getElementById('search-input'),grid=document.getElementById('post-grid'),empty=document.getElementById('emptyState');
+    var cards=[].slice.call(grid.querySelectorAll('.card')),cat='all',index=null;
+    fetch('/search.json').then(function(r){return r.json()}).then(function(d){index={};d.forEach(function(x){index[x.url]=(x.title+' '+x.categories+' '+x.content).toLowerCase()})}).catch(function(){});
+    function run(){
+        var q=(input.value||'').toLowerCase().trim(),shown=0;
+        cards.forEach(function(c){
+            var cats=(c.getAttribute('data-categories')||'').split(',');
+            var okC=cat==='all'||cats.indexOf(cat)>-1;
+            var url=c.querySelector('.card-title a').getAttribute('href');
+            var hay=(index&&index[url])||c.getAttribute('data-search')||'';
+            var okQ=!q||hay.indexOf(q)>-1;
+            var ok=okC&&okQ;c.style.display=ok?'':'none';if(ok){shown++;c.classList.add('visible')}
         });
+        empty.hidden=shown>0;
     }
-
-    searchInput.addEventListener('input', (e) => {
-        filterPosts(e.target.value, currentCategory);
-    });
-
-    let allCategories = new Set();
-    posts.forEach(post => {
-        const cats = post.dataset.categories.split(',').map(c => c.trim());
-        cats.forEach(cat => { if(cat) allCategories.add(cat); });
-    });
-    
-    allCategories.forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'cat-btn'; btn.dataset.cat = cat;
-        btn.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
-        categoriesList.appendChild(btn);
-    });
-
-    document.addEventListener('click', function(e) {
-        if(e.target.classList.contains('cat-btn')) {
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-            e.target.classList.add('active');
-            currentCategory = e.target.dataset.cat;
-            filterPosts(searchInput.value, currentCategory);
-        }
-    });
-});
+    input.addEventListener('input',run);
+    document.getElementById('catFilters').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;
+        [].forEach.call(this.querySelectorAll('.chip'),function(x){x.classList.remove('on')});b.classList.add('on');cat=b.getAttribute('data-cat');run()});
+    document.getElementById('resetFilters').addEventListener('click',function(){input.value='';cat='all';[].forEach.call(document.querySelectorAll('#catFilters .chip'),function(x,i){x.classList.toggle('on',i===0)});run()});
+})();
 </script>
